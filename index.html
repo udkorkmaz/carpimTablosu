@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Çarpım Tablosu Alıştırması</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #eeece8;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.2);
+    --text: #1a1a18;
+    --text2: #6b6b66;
+    --green: #1D9E75;
+    --green-bg: #EAF3DE;
+    --green-text: #3B6D11;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --amber-bg: #FAEEDA;
+    --amber-text: #854F0B;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --surface: #242422;
+      --surface2: #2e2e2b;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --text: #f0ede8;
+      --text2: #9a9990;
+      --green-bg: #0a2e1e;
+      --green-text: #5DCAA5;
+      --red-bg: #2e0f0f;
+      --amber-bg: #2e1f04;
+      --amber-text: #FAC775;
+    }
+  }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  #app { width: 100%; max-width: 480px; }
+
+  h1 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: .75rem;
+    text-align: center;
+  }
+
+  .stat-val { font-size: 22px; font-weight: 500; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .progress-wrap { margin-bottom: 1.25rem; }
+
+  .prog-bar {
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .prog-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 3px;
+    transition: width .4s ease;
+  }
+
+  .prog-label {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 1.5rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .question {
+    font-size: 36px;
+    font-weight: 500;
+    text-align: center;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    letter-spacing: 1px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+    position: relative;
+    top: -4px;
+  }
+
+  .badge-new   { background: var(--amber-bg); color: var(--amber-text); }
+  .badge-known { background: var(--green-bg); color: var(--green-text); }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: .85rem;
+    font-size: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text);
+    transition: background .1s;
+  }
+
+  .opt-btn:hover  { background: var(--surface2); }
+  .opt-btn:active { transform: scale(0.97); }
+  .opt-btn.correct { background: var(--green-bg); border-color: var(--green); color: var(--green-text); }
+  .opt-btn.wrong   { background: var(--red-bg);   border-color: var(--red);   color: var(--red); }
+
+  .feedback {
+    text-align: center;
+    font-size: 14px;
+    margin-top: .85rem;
+    min-height: 20px;
+    color: var(--text2);
+    font-weight: 500;
+  }
+
+  .session-end { text-align: center; padding: .5rem 0 1rem; }
+  .big-num { font-size: 56px; font-weight: 500; color: var(--text); line-height: 1; }
+  .end-sub { font-size: 14px; color: var(--text2); margin: .5rem 0 1.25rem; }
+  .end-detail { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; }
+
+  .next-btn {
+    background: var(--text);
+    border: none;
+    border-radius: var(--radius);
+    padding: .7rem 2rem;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--bg);
+    transition: opacity .15s;
+  }
+
+  .next-btn:hover { opacity: .85; }
+
+  .mastered-note {
+    font-size: 12px;
+    color: var(--text2);
+    text-align: center;
+    margin-top: .5rem;
+  }
+
+  .reset-wrap { text-align: center; margin-top: 1.5rem; }
+
+  .reset-btn {
+    background: none;
+    border: none;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    text-decoration: underline;
+    opacity: .6;
+  }
+
+  .reset-btn:hover { opacity: 1; }
+
+  .champion-card {
+    text-align: center;
+    padding: 2rem 1rem 2.5rem;
+  }
+
+  .champion-emoji {
+    font-size: 72px;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .champion-text {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.03em;
+    margin-bottom: .75rem;
+  }
+
+  .champion-sub {
+    font-size: 15px;
+    color: var(--text2);
+  }
+
+  /* ── Debug tablosu ── */
+  .debug-wrap {
+    margin-top: 2.5rem;
+    border-top: 0.5px solid var(--border);
+    padding-top: 1.25rem;
+  }
+
+  .debug-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: .75rem;
+  }
+
+  .debug-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .toggle-icon {
+    font-size: 14px;
+    color: var(--text2);
+    transition: transform .2s;
+  }
+
+  .toggle-icon.open { transform: rotate(180deg); }
+
+  #debug-table-wrap { display: none; overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: .5rem .6rem;
+    border-bottom: 1px solid var(--border2);
+    background: var(--surface2);
+  }
+
+  thead th:not(:first-child) { text-align: center; }
+
+  tbody tr { border-bottom: 0.5px solid var(--border); }
+  tbody tr:hover { background: var(--surface2); }
+
+  tbody td {
+    padding: .38rem .6rem;
+    color: var(--text);
+  }
+
+  tbody td:not(:first-child) { text-align: center; }
+
+  .row-mastered { background: var(--green-bg) !important; }
+  .row-mastered td { color: var(--green-text); font-weight: 500; }
+
+  /* ── Efektler ── */
+  @keyframes correct-flash {
+    0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(29,158,117,0.5); }
+    30%  { transform: scale(1.03); box-shadow: 0 0 0 14px rgba(29,158,117,0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(29,158,117,0); }
+  }
+
+  @keyframes wrong-shake {
+    0%   { transform: translateX(0); }
+    15%  { transform: translateX(-8px); }
+    30%  { transform: translateX(7px); }
+    45%  { transform: translateX(-6px); }
+    60%  { transform: translateX(5px); }
+    75%  { transform: translateX(-3px); }
+    100% { transform: translateX(0); }
+  }
+
+  @keyframes particle-rise {
+    0%   { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-60px) scale(0.4); }
+  }
+
+  .card.anim-correct {
+    animation: correct-flash 0.5s ease-out forwards;
+  }
+
+  .card.anim-wrong {
+    animation: wrong-shake 0.45s ease-out forwards;
+  }
+
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 22px;
+    animation: particle-rise 0.9s ease-out forwards;
+    z-index: 999;
+  }
+
+  /* ── Şampiyon konfeti ── */
+  @keyframes confetti-fall {
+    0%   { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+    80%  { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; }
+  }
+
+  @keyframes champion-pop {
+    0%   { transform: scale(0.5); opacity: 0; }
+    60%  { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes trophy-bounce {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50%       { transform: translateY(-12px) rotate(5deg); }
+  }
+
+  .champion-card { animation: champion-pop 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+  .champion-emoji { animation: trophy-bounce 1.2s ease-in-out infinite; }
+
+  .confetti-piece {
+    position: fixed;
+    top: -30px;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confetti-fall linear forwards;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>Çarpım tablosu</h1>
+
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" id="s-total">55</div><div class="stat-lbl">toplam soru</div></div>
+    <div class="stat"><div class="stat-val" id="s-mastered">0</div><div class="stat-lbl">öğrenildi</div></div>
+    <div class="stat"><div class="stat-val" id="s-session">0/5</div><div class="stat-lbl">bu oturum</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="prog-label">
+      <span id="prog-lbl">Yükleniyor...</span>
+      <span id="prog-pct">0% öğrenildi</span>
+    </div>
+  </div>
+
+  <div id="quiz-area"></div>
+
+  <div class="reset-wrap">
+    <button class="reset-btn" onclick="resetAll()">İlerlemeyi sıfırla</button>
+  </div>
+
+  <!-- Durum tablosu -->
+  <div class="debug-wrap">
+    <div class="debug-header" onclick="toggleDebug()">
+      <div class="debug-title">Tüm çarpımlar — durum tablosu</div>
+      <div class="toggle-icon" id="dbg-icon">▼</div>
+    </div>
+    <div id="debug-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Çarpım</th>
+            <th>Sonuç</th>
+            <th>Soruldu</th>
+            <th>Doğru</th>
+            <th>Durum</th>
+          </tr>
+        </thead>
+        <tbody id="debug-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TOTAL_Q = 5;
+const MASTER_THRESH = 3;
+const STORAGE_KEY = "carpim_progress_v2";
+
+let progress = {};
+let sessionQ = [];
+let sessionIdx = 0;
+let sessionCorrect = 0;
+let currentQ = null;
+let answered = false;
+let debugOpen = false;
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) progress = JSON.parse(raw);
+  } catch(e) { progress = {}; }
+}
+
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch(e) {}
+}
+
+function allQuestions() {
+  const qs = [];
+  for (let a = 1; a <= 10; a++)
+    for (let b = a; b <= 10; b++)
+      qs.push({ a, b, key: a + "x" + b });
+  return qs;
+}
+
+function getState(key) {
+  const s = progress[key];
+  return s ? { correct: s.correct, asked: s.asked, everWrong: !!s.everWrong } : { correct: 0, asked: 0, everWrong: false };
+}
+
+// Biliniyor: hiç yanlış yapılmamış, en az 1 doğru
+// Öğrenildi: önce yanlış yapılmış, sonra 3 kez üst üste doğru
+function isMastered(key) {
+  const s = getState(key);
+  if (!s.everWrong && s.correct >= 1) return true;
+  if (s.everWrong && s.correct >= MASTER_THRESH) return true;
+  return false;
+}
+
+function getMasteredType(key) {
+  const s = getState(key);
+  if (!s.everWrong && s.correct >= 1) return "biliniyor";
+  if (s.everWrong && s.correct >= MASTER_THRESH) return "öğrenildi";
+  return null;
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function buildSession() {
+  const all = allQuestions();
+  const unmastered = [];
+  for (let i = 0; i < all.length; i++) {
+    if (!isMastered(all[i].key)) unmastered.push(all[i]);
+  }
+
+  const weak = [], unseen = [], seen = [];
+  for (let i = 0; i < unmastered.length; i++) {
+    const s = getState(unmastered[i].key);
+    if (s.asked === 0) unseen.push(unmastered[i]);
+    else if (s.correct < s.asked) weak.push(unmastered[i]);
+    else seen.push(unmastered[i]);
+  }
+
+  let pool = shuffle(weak).concat(shuffle(unseen)).concat(shuffle(seen));
+
+  if (pool.length < TOTAL_Q) {
+    const mastered = [];
+    for (let i = 0; i < all.length; i++) {
+      if (isMastered(all[i].key)) mastered.push(all[i]);
+    }
+    pool = pool.concat(shuffle(mastered));
+  }
+
+  return pool.slice(0, TOTAL_Q);
+}
+
+function wrongOptions(correct) {
+  const set = {};
+  set[correct] = true;
+  const opts = [correct];
+  let attempts = 0;
+  while (opts.length < 4 && attempts < 200) {
+    attempts++;
+    const delta = Math.floor(Math.random() * 20) - 10;
+    const v = correct + delta;
+    if (v > 0 && !set[v]) { set[v] = true; opts.push(v); }
+  }
+  return shuffle(opts);
+}
+
+function updateStats() {
+  const all = allQuestions();
+  let mcount = 0;
+  for (let i = 0; i < all.length; i++) { if (isMastered(all[i].key)) mcount++; }
+  document.getElementById("s-mastered").textContent = mcount;
+  document.getElementById("s-session").textContent = sessionIdx + "/" + TOTAL_Q;
+  const pct = Math.round((mcount / all.length) * 100);
+  document.getElementById("prog").style.width = pct + "%";
+  document.getElementById("prog-lbl").textContent =
+    sessionIdx < TOTAL_Q ? ("Soru " + (sessionIdx + 1) + "/" + TOTAL_Q) : "Oturum tamamlandı";
+  document.getElementById("prog-pct").textContent = pct + "% öğrenildi";
+}
+
+function updateDebugTable() {
+  if (!debugOpen) return;
+  const all = allQuestions();
+  let html = "";
+  let remaining = 0;
+  for (let i = 0; i < all.length; i++) {
+    const q = all[i];
+    const s = getState(q.key);
+    const mtype = getMasteredType(q.key);
+    if (mtype !== null) continue; // bilinenler gizlenir
+    remaining++;
+    let durum;
+    if (s.asked === 0) durum = "— görülmedi";
+    else if (s.everWrong) durum = s.correct + "/" + MASTER_THRESH;
+    else durum = "— görülmedi";
+    html += "<tr>" +
+      "<td>" + q.a + " &times; " + q.b + "</td>" +
+      "<td>" + (q.a * q.b) + "</td>" +
+      "<td>" + s.asked + "</td>" +
+      "<td>" + s.correct + "</td>" +
+      "<td>" + durum + "</td>" +
+      "</tr>";
+  }
+  if (remaining === 0) {
+    html = '<tr><td colspan="5" style="text-align:center;padding:1rem;color:var(--green-text)">Tüm çarpımlar öğrenildi! 🏆</td></tr>';
+  }
+  document.getElementById("debug-tbody").innerHTML = html;
+}
+
+function toggleDebug() {
+  debugOpen = !debugOpen;
+  document.getElementById("debug-table-wrap").style.display = debugOpen ? "block" : "none";
+  const icon = document.getElementById("dbg-icon");
+  if (debugOpen) icon.classList.add("open"); else icon.classList.remove("open");
+  updateDebugTable();
+}
+
+function renderQuestion() {
+  if (sessionIdx >= sessionQ.length) { renderEnd(); return; }
+  currentQ = sessionQ[sessionIdx];
+  answered = false;
+
+  const ans = currentQ.a * currentQ.b;
+  const opts = wrongOptions(ans);
+  const s = getState(currentQ.key);
+
+  let badgeHTML;
+  const mtype = getMasteredType(currentQ.key);
+  if (mtype === "biliniyor") badgeHTML = '<span class="badge badge-known">biliniyor</span>';
+  else if (mtype === "öğrenildi") badgeHTML = '<span class="badge badge-known">öğrenildi</span>';
+  else if (s.asked === 0) badgeHTML = '<span class="badge badge-new">yeni</span>';
+  else if (s.everWrong) badgeHTML = '<span class="badge badge-new">' + s.correct + "/" + MASTER_THRESH + "</span>";
+  else badgeHTML = '<span class="badge badge-new">yeni</span>';
+
+  let btns = "";
+  for (let i = 0; i < opts.length; i++) {
+    btns += '<button class="opt-btn" onclick="choose(this,' + opts[i] + ',' + ans + ')">' + opts[i] + "</button>";
+  }
+
+  document.getElementById("quiz-area").innerHTML =
+    '<div class="card">' +
+      '<div class="question">' + currentQ.a + " &times; " + currentQ.b + " = ?" + badgeHTML + "</div>" +
+      '<div class="options" id="opts">' + btns + "</div>" +
+      '<div class="feedback" id="fb"></div>' +
+    "</div>";
+
+  updateStats();
+}
+
+function choose(btn, chosen, correct) {
+  if (answered) return;
+  answered = true;
+
+  const key = currentQ.key;
+  if (!progress[key]) progress[key] = { correct: 0, asked: 0, everWrong: false };
+  progress[key].asked++;
+
+  const btns = document.querySelectorAll(".opt-btn");
+  for (let i = 0; i < btns.length; i++) {
+    const v = parseInt(btns[i].textContent, 10);
+    btns[i].classList.add(v === correct ? "correct" : "wrong");
+    btns[i].style.pointerEvents = "none";
+  }
+
+  const fb = document.getElementById("fb");
+  if (chosen === correct) {
+    progress[key].correct++;
+    sessionCorrect++;
+    const nc = progress[key].correct;
+    const ew = progress[key].everWrong;
+    let msg = "Doğru!";
+    if (!ew && nc === 1) {
+      msg = "Biliniyor! Artık sorulmayacak.";
+    } else if (ew && nc >= MASTER_THRESH && (nc - 1) < MASTER_THRESH) {
+      msg = "Öğrenildi! Artık sorulmayacak.";
+    } else if (ew && nc > 1) {
+      msg = "Doğru! " + nc + "/" + MASTER_THRESH + " kez bilindi";
+    }
+    fb.textContent = msg;
+    fb.style.color = "var(--green)";
+    playCorrectSound();
+    triggerCorrectEffect();
+  } else {
+    progress[key].correct = 0;
+    progress[key].everWrong = true;
+    fb.textContent = "Yanlış. Doğru cevap: " + correct;
+    fb.style.color = "var(--red)";
+    playWrongSound();
+    triggerWrongEffect();
+  }
+
+  saveProgress();
+  updateStats();
+  updateDebugTable();
+
+  setTimeout(function() {
+    sessionIdx++;
+    renderQuestion();
+  }, 1300);
+}
+
+function renderEnd() {
+  const all = allQuestions();
+  let mcount = 0;
+  for (let i = 0; i < all.length; i++) { if (isMastered(all[i].key)) mcount++; }
+  const pct = Math.round((mcount / all.length) * 100);
+
+  if (mcount === 55) {
+    document.getElementById("quiz-area").innerHTML =
+      '<div class="card champion-card">' +
+        '<div class="champion-emoji">🏆</div>' +
+        '<div class="champion-text">SEN BİR ŞAMPİYONSUN!</div>' +
+        '<div class="champion-sub">Tüm 55 çarpımı öğrendin!</div>' +
+      '</div>';
+    updateStats();
+    updateDebugTable();
+    setTimeout(function() {
+      playVictoryMusic();
+      launchConfetti();
+    }, 400);
+    return;
+  }
+
+  document.getElementById("quiz-area").innerHTML =
+    '<div class="card session-end">' +
+      '<div class="big-num">' + sessionCorrect + "/" + TOTAL_Q + "</div>" +
+      '<div class="end-sub">Bu oturumda doğru cevap</div>' +
+      '<div class="end-detail">Toplam öğrenilen: <strong>' + mcount + "/55</strong> (" + pct + "%)</div>" +
+      '<button class="next-btn" onclick="nextSession()">Yeni oturum</button>' +
+    "</div>" +
+    '<div class="mastered-note">Öğrenilmemiş sorular bir sonraki oturumda önce gelecek.</div>';
+
+  updateStats();
+  updateDebugTable();
+}
+
+function nextSession() {
+  sessionQ = buildSession();
+  sessionIdx = 0;
+  sessionCorrect = 0;
+  renderQuestion();
+}
+
+function resetAll() {
+  if (!confirm("Tüm ilerleme silinecek. Emin misin?")) return;
+  progress = {};
+  saveProgress();
+  updateStats();
+  updateDebugTable();
+  nextSession();
+}
+
+loadProgress();
+sessionQ = buildSession();
+renderQuestion();
+updateStats();
+
+// ── Ses fonksiyonları (Web Audio API) ──
+function playCorrectSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime;
+    // İki nota - küçük zafer fanfarı
+    [[523, 0, 0.12], [659, 0.1, 0.12], [784, 0.2, 0.2]].forEach(([freq, delay, dur]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t + delay);
+      gain.gain.setValueAtTime(0, t + delay);
+      gain.gain.linearRampToValueAtTime(0.18, t + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+      osc.start(t + delay);
+      osc.stop(t + delay + dur + 0.05);
+    });
+  } catch(e) {}
+}
+
+function playWrongSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime;
+    // Alçalan iki nota - hayal kırıklığı sesi
+    [[220, 0, 0.15], [165, 0.15, 0.25]].forEach(([freq, delay, dur]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, t + delay);
+      gain.gain.setValueAtTime(0.12, t + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+      osc.start(t + delay);
+      osc.stop(t + delay + dur + 0.05);
+    });
+  } catch(e) {}
+}
+
+// ── Görsel efekt fonksiyonları ──
+function triggerCorrectEffect() {
+  const card = document.querySelector(".card");
+  if (!card) return;
+  card.classList.remove("anim-correct", "anim-wrong");
+  void card.offsetWidth; // reflow
+  card.classList.add("anim-correct");
+
+  // Confetti partikülleri
+  const emojis = ["⭐", "✨", "🌟", "💫", "⚡"];
+  const rect = card.getBoundingClientRect();
+  for (let i = 0; i < 6; i++) {
+    setTimeout(function() {
+      const p = document.createElement("div");
+      p.className = "particle";
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      p.style.left = (rect.left + Math.random() * rect.width) + "px";
+      p.style.top  = (rect.top  + Math.random() * rect.height * 0.7) + "px";
+      document.body.appendChild(p);
+      setTimeout(function() { p.remove(); }, 950);
+    }, i * 60);
+  }
+}
+
+function triggerWrongEffect() {
+  const card = document.querySelector(".card");
+  if (!card) return;
+  card.classList.remove("anim-correct", "anim-wrong");
+  void card.offsetWidth;
+  card.classList.add("anim-wrong");
+}
+
+
+// ── Şampiyon zafer müziği ──
+function playVictoryMusic() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.18, ctx.currentTime);
+    master.connect(ctx.destination);
+
+    function note(freq, start, dur, type) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(master);
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+      gain.gain.setValueAtTime(0, ctx.currentTime + start);
+      gain.gain.linearRampToValueAtTime(1, ctx.currentTime + start + 0.02);
+      gain.gain.setValueAtTime(1, ctx.currentTime + start + dur - 0.05);
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + start + dur);
+      osc.start(ctx.currentTime + start);
+      osc.stop(ctx.currentTime + start + dur + 0.02);
+    }
+
+    // Zafer fanfarı melodisi
+    const melody = [
+      [523, 0.00, 0.12],   // C5
+      [523, 0.13, 0.12],   // C5
+      [523, 0.26, 0.12],   // C5
+      [415, 0.39, 0.09],   // G#4
+      [523, 0.49, 0.22],   // C5
+      [415, 0.72, 0.09],   // G#4
+      [523, 0.82, 0.45],   // C5 uzun
+
+      [784, 1.30, 0.12],   // G5
+      [784, 1.43, 0.12],   // G5
+      [784, 1.56, 0.12],   // G5
+      [831, 1.69, 0.09],   // G#5
+      [784, 1.79, 0.22],   // G5
+      [659, 2.02, 0.09],   // E5
+      [698, 2.12, 0.09],   // F5
+      [784, 2.22, 0.50],   // G5 uzun
+
+      [698, 2.75, 0.12],   // F5
+      [698, 2.88, 0.12],   // F5
+      [659, 3.01, 0.12],   // E5
+      [659, 3.14, 0.12],   // E5
+      [523, 3.27, 0.12],   // C5
+      [523, 3.40, 0.12],   // C5
+      [415, 3.53, 0.09],   // G#4
+      [523, 3.63, 0.60],   // C5 final
+    ];
+
+    melody.forEach(([f, s, d]) => note(f, s, d, "sine"));
+
+    // Alt harmony - hafif triangle dalga
+    const harmony = [
+      [262, 0.00, 0.82],
+      [262, 1.30, 0.92],
+      [349, 2.75, 0.92],
+      [262, 3.63, 0.60],
+    ];
+    harmony.forEach(([f, s, d]) => note(f, s, d, "triangle"));
+
+  } catch(e) {}
+}
+
+// ── Konfeti yağmuru ──
+function launchConfetti() {
+  const colors = ["#FF6B6B","#FFD93D","#6BCB77","#4D96FF","#FF6FC8","#C77DFF","#FF9F1C","#2EC4B6"];
+  const shapes = ["▪","●","▲","◆"];
+  let count = 0;
+  const total = 120;
+
+  function spawnBatch() {
+    const batchSize = 12;
+    for (let i = 0; i < batchSize && count < total; i++, count++) {
+      const p = document.createElement("div");
+      p.className = "confetti-piece";
+      p.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+      p.style.left = (Math.random() * 100) + "vw";
+      p.style.color = colors[Math.floor(Math.random() * colors.length)];
+      const dur = 2.2 + Math.random() * 2.0;
+      const delay = Math.random() * 0.4;
+      p.style.animationDuration = dur + "s";
+      p.style.animationDelay = delay + "s";
+      p.style.fontSize = (10 + Math.random() * 14) + "px";
+      document.body.appendChild(p);
+      setTimeout(function() { p.remove(); }, (dur + delay + 0.5) * 1000);
+    }
+    if (count < total) setTimeout(spawnBatch, 300);
+  }
+
+  spawnBatch();
+
+  // İkinci dalga 1.5 saniye sonra
+  setTimeout(function() {
+    count = 0;
+    spawnBatch();
+  }, 1500);
+}
+
+</script>
+</body>
+</html>
